@@ -660,9 +660,14 @@ export async function main(
 
   // Print the gradient startup screen before the Ink UI loads. Plain CLI
   // management subcommands should stay script-friendly and avoid the banner.
+  // Fullscreen renders its own welcome inside alt-screen (DEC 1049), which
+  // would swallow this banner, so skip it there.
   if (args[0] !== 'skills') {
     const { printStartupScreen } = await importers.startupScreen()
-    printStartupScreen(earlyModelFlag)
+    const { isFullscreenEnvEnabled } = await import('../utils/fullscreen.js')
+    if (!isFullscreenEnvEnabled()) {
+      printStartupScreen(earlyModelFlag)
+    }
   }
 
   // For all other paths, load the startup profiler

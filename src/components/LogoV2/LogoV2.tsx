@@ -47,6 +47,7 @@ import { getEffortSuffix } from '../../utils/effort.js';
 import { isFirstPartyAnthropicProvider } from '../../utils/model/providers.js';
 import { useMainLoopModel } from '../../hooks/useMainLoopModel.js';
 import { renderModelSetting } from '../../utils/model/model.js';
+import { detectProvider } from '../StartupScreen.js';
 // Stubs: internal-only startup notices not included in this open snapshot
 // (every render site is gated off with `false &&`).
 function GateOverridesWarning(): React.ReactElement | null {
@@ -189,6 +190,11 @@ export function LogoV2() {
     t10 = $[14];
   }
   const modelDisplayName = t10;
+  // Provider/Endpoint move with the welcome into alt-screen: the pre-Ink
+  // startup banner is swallowed by DEC 1049, so the fullscreen welcome is
+  // now the only place this info is visible.
+  const providerInfo = detectProvider();
+  const endpointLine = truncate(providerInfo.baseUrl, LEFT_PANEL_MAX_WIDTH - 20);
   if (!hasReleaseNotes && !showOnboarding && !isEnvTruthy(process.env.CLAUDE_CODE_FORCE_FULL_LOGO)) {
     let t11;
     let t12;
@@ -404,9 +410,15 @@ export function LogoV2() {
   } else {
     t21 = $[52];
   }
+  const providerLines = (
+    <>
+      <Text><Text color="inactive">Prov</Text><Text dimColor={true}>   {providerInfo.name}</Text></Text>
+      <Text><Text color="inactive">Endpt</Text><Text dimColor={true}>  {endpointLine}</Text></Text>
+    </>
+  );
   let t22;
   if ($[53] !== t20 || $[54] !== t21) {
-    t22 = <Box flexDirection="column" alignItems="center"><Text dimColor={true}>────────────</Text>{t20}{t21}</Box>;
+    t22 = <Box flexDirection="column" alignItems="center"><Text dimColor={true}>────────────</Text>{t20}{t21}{providerLines}</Box>;
     $[53] = t20;
     $[54] = t21;
     $[55] = t22;
